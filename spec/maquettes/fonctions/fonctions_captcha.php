@@ -1,0 +1,28 @@
+<?php
+function captcha_generer_code() {
+    $caracteres = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $code = '';
+    for ($i = 0; $i < 6; $i++) {
+        $code = $code.$caracteres[random_int(0, mb_strlen($caracteres) - 1)];
+    }
+    $_SESSION['captcha'] = $code;
+    $_SESSION['captcha_time'] = time();
+    return $code;
+}
+
+function captcha_valide(string $saisie) {
+    if (isset($_SESSION['captcha_time']) && (time() - $_SESSION['captcha_time']) > 180) {
+        unset($_SESSION['captcha'], $_SESSION['captcha_time']);
+        return false;
+    }
+
+    return isset($_SESSION['captcha'], $_SESSION['captcha_time']) && (time() - $_SESSION['captcha_time']) <= 180 && $_SESSION['captcha'] === trim($saisie);
+}
+
+function captcha_formulaire_ok() {
+    if (!empty($_POST['site_web'])) {
+        captcha_valide('');
+        return false;
+    }
+    return captcha_valide($_POST['captcha']);
+}
