@@ -13,6 +13,7 @@
             '1' => 'Identifiant ou mot de passe incorrect.',
             '2' => 'Identifiant ou mot de passe incorrect.',
             '3' => 'Erreur technique, réessayez plus tard.',
+            'captcha' => 'Code de vérification du captcha incorrect ou expiré, veuillez réessayez.',
     ];
     
     $erreur = '';
