@@ -11,12 +11,10 @@ function captcha_generer_code() {
 }
 
 function captcha_valide(string $saisie) {
-    if (isset($_SESSION['captcha_time']) && (time() - $_SESSION['captcha_time']) > 180) {
-        unset($_SESSION['captcha'], $_SESSION['captcha_time']);
-        return false;
-    }
+    $ok = isset($_SESSION['captcha'], $_SESSION['captcha_time']) && (time() - $_SESSION['captcha_time']) <= 180 && $_SESSION['captcha'] === trim($saisie);
+    unset($_SESSION['captcha'], $_SESSION['captcha_time']);
 
-    return isset($_SESSION['captcha'], $_SESSION['captcha_time']) && (time() - $_SESSION['captcha_time']) <= 180 && $_SESSION['captcha'] === trim($saisie);
+    return $ok;
 }
 
 function captcha_formulaire_ok() {
