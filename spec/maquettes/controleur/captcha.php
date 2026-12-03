@@ -1,5 +1,5 @@
 <?php
-require_once("/../fonctions/fonctions_captcha.php");
+require_once("../fonctions/fonctions_captcha.php");
 
 $code = captcha_generer_code();
 
