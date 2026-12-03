@@ -82,6 +82,21 @@
                 <i class="bxf bx-lock"></i> <!-- icon cadenas -->
             </div>
 
+            <div class="captcha">
+                <img src="controleur/captcha.php" alt="Code de vérification" id="image-captcha" width="180" height="60">
+                <button type="button" class="captcha-refresh" aria-label="Générer un nouveau code"
+                        onclick="document.getElementById('image-captcha').src='controleur/captcha.php?'+Date.now()">&#8635;</button> <!-- &#8635; = ↻ -->
+            </div>
+
+            <div class="input-a">
+                <input type="text" name="captcha" aria-label="Code de vérification" placeholder="Recopiez le code"
+                       autocomplete="off" maxlength="6" required>
+            </div>
+
+            <!-- piège robot -->
+            <input type="text" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true"
+                   style="position:absolute; left:-9999px; opacity:0;">
+
             <button type="submit" class="btn">S'inscrire</button>
 
         </form>
