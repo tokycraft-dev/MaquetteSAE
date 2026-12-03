@@ -4,6 +4,12 @@
     }
     include("../fonctions/fonctions_connexion.php");
 
+    include_once("../fonctions/fonctions_captcha.php");
+    if (!captcha_formulaire_ok()) {
+        header("Location: ../PageDeConnexion.php?erreur=captcha");
+        exit;
+    }
+
     if(isset($_POST["identifiant"], $_POST["motdepasse"])){
         $login = $_POST["identifiant"];
         $mdp = $_POST["motdepasse"];
