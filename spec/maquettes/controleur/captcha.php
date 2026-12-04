@@ -3,7 +3,7 @@ require_once("../fonctions/fonctions_captcha.php");
 
 $code = captcha_generer_code();
 
-$largeur = 180;
+$largeur = 200;
 $hauteur = 60;
 $img = imagecreatetruecolor($largeur, $hauteur);
 
@@ -40,7 +40,7 @@ if (!is_file($police)) {
     $police = null;
 }
 
-$x = 14;
+$x = 10;
 foreach (str_split($code) as $lettre) {
     $c = $couleur_lettre[random_int(0, count($couleur_lettre) - 1)];
     if ($police !== null) {
