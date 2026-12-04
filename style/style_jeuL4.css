@@ -1,0 +1,45 @@
+/* Curseur sur les zones cliquables */
+area {
+    cursor: pointer;
+}
+
+/* Curseur bloqué sur les bâtiments résolus ou échoués */
+area.resolu,
+area.echoue {
+    cursor: not-allowed;
+}
+
+/* Suppression du contour focus par défaut remplacé par le canvas */
+area:focus {
+    outline: none;
+}
+
+/* Conteneur ancrant l'image et le canvas ensemble */
+.map-wrapper {
+    position: relative;
+    display: table;
+    margin: 0 auto;
+}
+
+/* Affichage en bloc de l'image pour un alignement exact */
+.map-image {
+    display: block;
+}
+
+/* Superposition du canvas sans bloquer les clics sur la map */
+.map-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+/* Cadre d'affichage de l'énigme */
+.Enigme {
+    width: 300px;
+    min-height: 150px;
+    padding: 16px;
+    background-color: aliceblue;
+    border: 1px solid black;
+    border-radius: 8px;
+}
