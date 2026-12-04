@@ -1,4 +1,3 @@
-// Dictionnaire des énigmes et réponses attendues
 const enigmes = {
     "BA1_GARROS": {
         question: "[Garros] Un avion perd 50 % de son altitude à chaque palier. S'il démarre à 3 200 m, quelle est son altitude après 5 paliers ?",
@@ -34,7 +33,6 @@ const enigmes = {
     }
 };
 
-// Sélection des éléments du DOM
 const divEnigme = document.querySelector('.Enigme');
 const divScore = document.querySelector('.Score');
 const divTimer = document.querySelector('.Timer');
@@ -46,7 +44,7 @@ const ctx = canvas.getContext('2d');
 const inputReponse = document.getElementById('proposition');
 const btnValider = document.querySelector('button');
 
-// Variables d'état du jeu
+// État du jeu
 const totalEnigmes = Object.keys(enigmes).length;
 const batimentsResolus = new Set();
 const batimentsEchoues = new Set();
@@ -56,26 +54,23 @@ let batimentSurvole = null;
 let partieTerminee = false;
 let secondesEcoulees = 0;
 
-// Initialisation des 3 essais pour chaque bâtiment
 Object.keys(enigmes).forEach(nom => {
     essaisParBatiment[nom] = 3;
 });
 
-// Adaptation de la taille du canvas à celle de l'image
+// Calage du canvas sur les dimensions de l'image
 function ajusterCanvas() {
     canvas.width = imgCarte.clientWidth;
     canvas.height = imgCarte.clientHeight;
     redessinerZones();
 }
 
-// Tracé d'une zone area sur le canvas
 function dessinerZone(zone, couleurFond, couleurBordure) {
     const forme = zone.getAttribute('shape');
     const coords = zone.getAttribute('coords').split(',').map(Number);
 
     ctx.beginPath();
 
-    // Tracé selon le type de forme
     if (forme === 'rect') {
         ctx.rect(coords[0], coords[1], coords[2] - coords[0], coords[3] - coords[1]);
     } else if (forme === 'circle') {
@@ -88,7 +83,6 @@ function dessinerZone(zone, couleurFond, couleurBordure) {
         ctx.closePath();
     }
 
-    // Application du remplissage et de la bordure
     ctx.fillStyle = couleurFond;
     ctx.fill();
     ctx.lineWidth = 3;
@@ -96,7 +90,6 @@ function dessinerZone(zone, couleurFond, couleurBordure) {
     ctx.stroke();
 }
 
-// Mise à jour complète du surlignage sur le canvas
 function redessinerZones() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -108,34 +101,31 @@ function redessinerZones() {
         } else if (batimentsEchoues.has(nom)) {
             dessinerZone(zone, 'rgba(220, 53, 69, 0.3)', '#bd2130');
         } else if (nom === batimentActuel) {
-            dessinerZone(zone, 'rgba(255, 193, 7, 0.3)', '#d39e00');
+            dessinerZone(zone, 'rgba(255, 193, 7, 0.3)', '#ffe600');
         } else if (nom === batimentSurvole) {
-            dessinerZone(zone, 'rgba(0, 123, 255, 0.25)', '#0056b3');
+            dessinerZone(zone, 'rgba(38, 0, 255, 0.25)', '#6A00FF');
         }
     });
 }
 
-// Initialisation du canvas au chargement de l'image
 if (imgCarte.complete) {
     ajusterCanvas();
 } else {
     imgCarte.addEventListener('load', ajusterCanvas);
 }
 
-// Formatage du temps en MM:SS
 function formaterTemps(secondes) {
     const minutes = String(Math.floor(secondes / 60)).padStart(2, '0');
     const sec = String(secondes % 60).padStart(2, '0');
     return `${minutes}:${sec}`;
 }
 
-// Lancement du timer en direct chaque seconde
+// Timer en direct
 const intervalleTimer = setInterval(() => {
     secondesEcoulees++;
     divTimer.textContent = `Temps : ${formaterTemps(secondesEcoulees)}`;
 }, 1000);
 
-// Vérification de la fin de partie globale
 function verifierFinPartie() {
     if (batimentsResolus.size + batimentsEchoues.size === totalEnigmes) {
         partieTerminee = true;
@@ -149,13 +139,11 @@ function verifierFinPartie() {
     return false;
 }
 
-// Fonction centrale de validation d'une réponse
 function validerReponse() {
     if (!batimentActuel || partieTerminee) return;
 
     const zoneCourante = document.querySelector(`area[name="${batimentActuel}"]`);
 
-    // Comparaison de la saisie avec la bonne réponse
     if (inputReponse.value.trim() === enigmes[batimentActuel].reponse) {
         batimentsResolus.add(batimentActuel);
         if (zoneCourante) zoneCourante.classList.add('resolu');
@@ -171,11 +159,9 @@ function validerReponse() {
             divEnigme.style.color = "green";
         }
     } else {
-        // Décrémentation des essais pour ce bâtiment uniquement
         essaisParBatiment[batimentActuel]--;
         divEssais.textContent = `Essais restants pour ce bâtiment : ${essaisParBatiment[batimentActuel]}`;
 
-        // Vérification de l'échec après 3 erreurs sur ce bâtiment
         if (essaisParBatiment[batimentActuel] <= 0) {
             batimentsEchoues.add(batimentActuel);
             if (zoneCourante) zoneCourante.classList.add('echoue');
@@ -198,41 +184,34 @@ function validerReponse() {
     }
 }
 
-// Gestion du survol et du clic sur chaque bâtiment
 zones.forEach(zone => {
-    // Surlignage à l'entrée de la souris
     zone.addEventListener('mouseenter', function() {
         batimentSurvole = this.getAttribute('name');
         redessinerZones();
     });
 
-    // Retrait du surlignage à la sortie de la souris
     zone.addEventListener('mouseleave', function() {
         batimentSurvole = null;
         redessinerZones();
     });
 
-    // Sélection du bâtiment au clic
     zone.addEventListener('click', function() {
         if (partieTerminee) return;
 
         const nomBatiment = this.getAttribute('name');
 
-        // Blocage si déjà résolu
         if (batimentsResolus.has(nomBatiment)) {
             divEnigme.textContent = "Ce bâtiment a déjà été résolu. Sélectionner un autre bâtiment.";
             divEnigme.style.color = "gray";
             return;
         }
 
-        // Blocage si les 3 essais sont épuisés
         if (batimentsEchoues.has(nomBatiment)) {
             divEnigme.textContent = "Échec déjà enregistré sur ce bâtiment (3 essais épuisés).";
             divEnigme.style.color = "red";
             return;
         }
 
-        // Affichage de l'énigme et mise à jour du surlignage actif
         batimentActuel = nomBatiment;
         divEnigme.textContent = enigmes[batimentActuel].question;
         divEnigme.style.color = "black";
@@ -243,10 +222,8 @@ zones.forEach(zone => {
     });
 });
 
-// Validation au clic sur le bouton
 btnValider.addEventListener('click', validerReponse);
 
-// Validation à l'appui sur la touche Entrée
 inputReponse.addEventListener('keydown', function(event) {
     if (event.key === 'Enter') {
         event.preventDefault();
@@ -254,8 +231,7 @@ inputReponse.addEventListener('keydown', function(event) {
     }
 });
 
-
-// Affichage des coordonnées exactes au clic sur l'image pour calibrage
+// Outil temporaire de calibrage des coordonnées
 imgCarte.addEventListener('click', function(event) {
     const rect = imgCarte.getBoundingClientRect();
     const x = Math.round(event.clientX - rect.left);
