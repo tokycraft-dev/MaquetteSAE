@@ -29,11 +29,11 @@ for ($i = 0; $i < 200; $i++) {
     imagesetpixel($img, random_int(0, $largeur - 1), random_int(0, $hauteur - 1), $couleur_point[random_int(0, count($couleur_point) - 1)]);
 }
 
-$couleur_chiffre = [imagecolorallocate($img, 250, 151, 103),
+$couleur_lettre = [imagecolorallocate($img, 250, 151, 103),
                    imagecolorallocate($img, 246, 99, 169),
                    imagecolorallocate($img, 150, 57, 187)];
 
-$couleur_lettre = [imagecolorallocate($img, 114, 212, 231),
+$couleur_chiffre = [imagecolorallocate($img, 114, 212, 231),
                    imagecolorallocate($img, 255, 255, 255)];
 
 $police = __DIR__ . '/../public/fonts/Orbitron.ttf';
