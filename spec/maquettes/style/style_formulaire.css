@@ -319,6 +319,7 @@ body {
     line-height: 1;
 }
 
-.captcha-refresh:hover {
+.captcha-refresh:hover,
+.captcha-refresh:focus-visible {
     border: 1px solid #ff2ef5a0;
 }
