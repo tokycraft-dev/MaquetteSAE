@@ -299,24 +299,26 @@ body {
     flex-direction: column;
 }
 
-.image-captcha {
-    border: 2px solid #a51aa0;
+#image-captcha {
+    border: 3px solid #a51aa0;
     border-radius: 8px;
     max-width: 100%;
     height: auto;
 }
 
 .captcha-refresh {
+    background: transparent;
     color: white;
     width: 40px;
     height: 40px;
     padding: 4px;
+    margin-top: 20px;
     font-size: 32px;
     border-radius: 50%;
-    border: 1px solid white;
+    border: 2px solid white;
     cursor: pointer;
 }
 
 .captcha-refresh:hover {
-    border: 1px solid #ff2ef5a0;
+    border: 2px solid #ff2ef5a0;
 }
