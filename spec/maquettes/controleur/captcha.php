@@ -52,6 +52,16 @@ foreach (str_split($code) as $lettre) {
     $x += 30;
 }
 
+for ($i = 0; $i < 5; $i++) {
+    $c = $couleur_ligne[random_int(0, count($couleur_ligne) - 1)];
+    imageline($img, random_int(0, $largeur), random_int(0, $hauteur),
+                    random_int(0, $largeur), random_int(0, $hauteur), $c);
+}
+
+for ($i = 0; $i < 75; $i++) {
+    imagesetpixel($img, random_int(0, $largeur - 1), random_int(0, $hauteur - 1), $couleur_point[random_int(0, count($couleur_point) - 1)]);
+}
+
 // recommendation IA
 header('Content-Type: image/png');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
