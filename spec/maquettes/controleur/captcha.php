@@ -7,15 +7,15 @@ $largeur = 180;
 $hauteur = 60;
 $img = imagecreatetruecolor($largeur, $hauteur);
 
-imagefill($img, 0, 0, imagecolorallocate($img, 73, 13, 87));
+imagefill($img, 0, 0, imagecolorallocate($img, 32, 7, 64));
 
 $couleur_ligne = [imagecolorallocate($img, 253, 46, 243),
                   imagecolorallocate($img, 131, 14, 104),
-                  imagecolorallocate($img, 32, 7, 64),
+                  imagecolorallocate($img, 73, 13, 87),
                   imagecolorallocate($img, 255, 162, 29),
                   imagecolorallocate($img, 255, 194, 26)];
 
-for ($i = 0; $i < 10; $i++) {
+for ($i = 0; $i < 15; $i++) {
     $c = $couleur_ligne[random_int(0, count($couleur_ligne) - 1)];
     imageline($img, random_int(0, $largeur), random_int(0, $hauteur),
                     random_int(0, $largeur), random_int(0, $hauteur), $c);
@@ -25,7 +25,7 @@ $couleur_point = [imagecolorallocate($img, 253, 46, 243),
                   imagecolorallocate($img, 131, 14, 104),
                   imagecolorallocate($img, 32, 7, 64)];
 
-for ($i = 0; $i < 160; $i++) {
+for ($i = 0; $i < 200; $i++) {
     imagesetpixel($img, random_int(0, $largeur - 1), random_int(0, $hauteur - 1), $couleur_point[random_int(0, count($couleur_point) - 1)]);
 }
 
@@ -35,10 +35,20 @@ $couleur_lettre = [imagecolorallocate($img, 250, 151, 103),
                    imagecolorallocate($img, 114, 212, 231),
                    imagecolorallocate($img, 255, 255, 255)];
 
+$police = __DIR__ . '/../public/fonts/Orbitron.ttf';
+if (!is_file($police)) {
+    $police = null;
+}
+
 $x = 14;
 foreach (str_split($code) as $lettre) {
     $c = $couleur_lettre[random_int(0, count($couleur_lettre) - 1)];
-    imagestring($img, 5, $x, random_int(18, 28), $lettre, $c);
+    if ($police !== null) {
+        imagettftext($img, 24, random_int(-12, 12), $x, random_int(36, 42), $c, $police, $lettre);
+    } 
+    else {
+        imagestring($img, 5, $x, random_int(18, 28), $lettre, $c);
+    }
     $x += 30;
 }
 
