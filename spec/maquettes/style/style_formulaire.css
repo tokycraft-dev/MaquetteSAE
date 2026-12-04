@@ -300,7 +300,7 @@ body {
 }
 
 #image-captcha {
-    border: 3px solid #a51aa0;
+    border: 2px solid #a51aa0;
     border-radius: 8px;
     max-width: 100%;
     height: auto;
@@ -311,14 +311,14 @@ body {
     color: white;
     width: 40px;
     height: 40px;
-    padding: 4px;
     margin-top: 20px;
-    font-size: 32px;
+    font-size: 28px;
     border-radius: 50%;
-    border: 2px solid white;
+    border: 1px solid white;
     cursor: pointer;
+    line-height: 1;
 }
 
 .captcha-refresh:hover {
-    border: 2px solid #ff2ef5a0;
+    border: 1px solid #ff2ef5a0;
 }
