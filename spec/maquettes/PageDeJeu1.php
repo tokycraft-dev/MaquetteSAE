@@ -85,7 +85,7 @@
             <area name="BA8_modulaires" shape="poly" coords="239,462,332,463,332,492,341,493,341,520,222,519,222,491,238,491" alt="modulaires" />
         </map>
                 <div class="map-wrapper">
-                    <img usemap="#ecole" src="images/MapL4.png" alt="map ecole" class="map-image" />
+                    <img usemap="#ecole" src="public/images/MapL4.png" alt="map ecole" class="map-image" />
                     <canvas class="map-canvas"></canvas>
                 </div>
             </div>
@@ -94,9 +94,9 @@
             <aside class="panneau">
                 <div class="stats">
                     <div class="vies">
-                        <img class="coeur" src="images/coeur.png" alt="vie 1">
-                        <img class="coeur" src="images/coeur.png" alt="vie 2">
-                        <img class="coeur" src="images/coeur.png" alt="vie 3">
+                        <img class="coeur" src="public/images/coeur.png" alt="vie 1">
+                        <img class="coeur" src="public/images/coeur.png" alt="vie 2">
+                        <img class="coeur" src="public/images/coeur.png" alt="vie 3">
                     </div>
                     <div class="Timer">50 s</div>
                     <div class="Score">0 / 8</div>
