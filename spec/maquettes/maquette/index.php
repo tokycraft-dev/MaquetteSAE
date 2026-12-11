@@ -36,7 +36,7 @@
             <div class="cover"></div>
             <div class="info">
                 <h2>JEU 1</h2>
-                <a href="PageDeJeu1.html" class="btn btn-ghost">Jouer</a>
+                <a href="PageDeJeu1.php" class="btn btn-ghost">Jouer</a>
             </div>
         </article>
 
