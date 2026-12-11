@@ -4,6 +4,12 @@
     }
     include("../fonctions/fonctions_connexion.php");
 
+    include_once("../fonctions/fonctions_captcha.php");
+    if (!captcha_formulaire_ok()) {
+        header("Location: ../PageDeConnexion.php?erreur=captcha");
+        exit;
+    }
+
     if(isset($_POST["identifiant"], $_POST["motdepasse"])){
         $login = $_POST["identifiant"];
         $mdp = $_POST["motdepasse"];
@@ -12,7 +18,6 @@
         $table = "utilisateur";
         if (in($login, $connexion, $base, $table)){
             if (correct($mdp, $login, $connexion, $base, $table)){
-                session_start();
                 $sql = "SELECT * FROM $table WHERE login = '$login'";
                 $db = mysqli_select_db($connexion, $base);
                 if ($db) {
@@ -21,8 +26,6 @@
                         while ($row = mysqli_fetch_assoc($result)) {
                             $_SESSION['id'] = $row['id'];
                             $_SESSION['login'] = $row['login'];
-                            $_SESSION['mdp'] = $mdp;
-                            $_SESSION['mot_de_passe'] = $row['mot_de_passe'];
                             $_SESSION['role'] = $row['role'];
                             $_SESSION['email'] = $row['email'];
                             $_SESSION['description'] = $row['description'];
@@ -37,17 +40,21 @@
                     }
                     else {
                         header("Location: ../PageDeConnexion.php?erreur=3");
+                        exit;
                     }
                 }
                 else {
                     header("Location: ../PageDeConnexion.php?erreur=3");
+                    exit;
                 }
             }
             else {
                 header("Location: ../PageDeConnexion.php?erreur=1");
+                exit;
             }
         }
         else {
             header("Location: ../PageDeConnexion.php?erreur=2");
+            exit;
         }
     }

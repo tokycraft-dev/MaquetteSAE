@@ -291,3 +291,35 @@ body {
 .creation_compte p a:hover{
     text-decoration: underline;
 }
+
+.captcha {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+#image-captcha {
+    border: 2px solid #a51aa0;
+    border-radius: 8px;
+    max-width: 100%;
+    height: auto;
+}
+
+.captcha-refresh {
+    background: transparent;
+    color: white;
+    width: 40px;
+    height: 40px;
+    margin-top: 20px;
+    font-size: 28px;
+    border-radius: 50%;
+    border: 1px solid white;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.captcha-refresh:hover,
+.captcha-refresh:focus-visible {
+    border: 1px solid #ff2ef5a0;
+}

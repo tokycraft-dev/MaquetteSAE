@@ -1,3 +1,27 @@
+<?php
+    include_once("fonctions/fonctions_verif.php");
+    if (session_status() == PHP_SESSION_NONE) {
+        session_start();
+    }
+    
+    if (! verif_role('none')) {
+        header("Location: PageDeProfil.php");
+        exit;
+    }
+    
+    $messages_erreur = [
+            '1' => 'Identifiant non disponible',
+            '2' => 'Erreur technique, réessayez plus tard.',
+            '3' => 'Le mot de passe et le mot de passe de confirmation doivent être les mêmes',
+            '4' => 'Le mot de passe doit contenir au moins 1 Majuscule, 1 minuscule, 1 chiffre, 1 caractère spécial et faire au moins 8 caractères de long',
+            'captcha' => 'Code de vérification du captcha incorrect ou expiré, veuillez réessayer.',
+    ];
+    
+    $erreur = '';
+    if (isset($_GET['erreur']) && isset($messages_erreur[$_GET['erreur']])) {
+        $erreur = $messages_erreur[$_GET['erreur']];
+    }
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,11 +38,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style/style_formulaire.css">
-    <?php
-        if (session_status() == PHP_SESSION_NONE) {
-            session_start();
-        }
-    ?>
 </head>
 <body>
     <div class="stars"></div>
@@ -45,6 +64,9 @@
     <div class="wrapper">
         <form action="controleur/inscription.php" method="POST">
             <h1>Inscription</h1>
+            <?php if ($erreur): ?>
+                <p class="message-erreur"><?= $erreur ?></p>
+            <?php endif; ?>
 
             <div class="input-a">
                 <input type="text" name="identifiant" aria-label="identifiant" placeholder="Identifiant" required>
@@ -57,9 +79,24 @@
             </div>
 
             <div class="input-a">
-                <input type="password" name="motdepasse_confirmation" aria-label="Confirmer le mot de passe" placeholder="Conirmer le mot de passe" required>
+                <input type="password" name="motdepasse_confirmation" aria-label="Confirmer le mot de passe" placeholder="Confirmer le mot de passe" required>
                 <i class="bxf bx-lock"></i> <!-- icon cadenas -->
             </div>
+
+            <div class="captcha">
+                <img src="controleur/captcha.php" alt="Code de vérification" id="image-captcha" width="200" height="60">
+                <button type="button" class="captcha-refresh" aria-label="Générer un nouveau code"
+                        onclick="document.getElementById('image-captcha').src='controleur/captcha.php?'+Date.now()">&#8635;</button> <!-- &#8635; = ↻ -->
+            </div>
+
+            <div class="input-a">
+                <input type="text" name="captcha" aria-label="Code de vérification" placeholder="Recopiez le code"
+                       autocomplete="off" maxlength="6" required>
+            </div>
+
+            <!-- piège robot -->
+            <input type="text" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true"
+                   style="position:absolute; left:-9999px; opacity:0;">
 
             <button type="submit" class="btn">S'inscrire</button>
 
