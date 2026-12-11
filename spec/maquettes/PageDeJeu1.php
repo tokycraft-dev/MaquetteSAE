@@ -11,7 +11,6 @@
     <link rel="stylesheet" href="style/style_jeu.css">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
     <script src="script/L4.js" defer></script>
-    <script src="script/coeurs.js" defer></script>
     <title>Escape Game</title>
 </head>
 <body>
@@ -87,28 +86,38 @@
 
             <!-- Panneau de jeu -->
             <aside class="panneau">
-                <div class="Enigme">Sélectionner un bâtiment pour commencer.</div>
-
                 <div class="stats">
-                    <div class="Timer">Temps : 00:00</div>
-                    <div class="Score">Énigmes résolues : 0 / 8</div>
                     <div class="vies">
-                        <span class="vies-titre">Essais</span>
                         <img class="coeur" src="images/coeur.png" alt="vie 1">
                         <img class="coeur" src="images/coeur.png" alt="vie 2">
                         <img class="coeur" src="images/coeur.png" alt="vie 3">
-                        <!-- Texte conservé pour L4.js (masqué à l'écran) : les coeurs se mettent à jour d'après lui -->
-                        <div class="Essais">Essais restants : -</div>
                     </div>
+                    <div class="Timer">50 s</div>
+                    <div class="Score">0 / 8</div>
                 </div>
 
+                <div class="Enigme">Sélectionner un bâtiment pour commencer.</div>
+
                 <div class="reponse">
-                    <label for="proposition">Votre réponse :</label>
-                    <input type="text" id="proposition" name="proposition" required>
-                    <button type="button" class="btn btn-main">Valider</button>
+                    <label for="proposition" class="sr-only">Votre réponse</label>
+                    <input type="text" id="proposition" name="proposition" placeholder="Votre réponse" required>
+                    <button type="button" id="btnValider" class="btn btn-main">Valider</button>
                 </div>
             </aside>
         </div>
     </main>
+
+    <!-- Pop-up de fin de partie -->
+    <div class="popup-fin" id="popupFin" hidden>
+        <div class="popup-fin-boite" role="dialog" aria-modal="true" aria-labelledby="popupFinTitre">
+            <h2 id="popupFinTitre">Partie terminée</h2>
+            <p class="popup-score" id="popupScore">0 / 8</p>
+            <p class="popup-detail" id="popupDetail"></p>
+            <div class="popup-actions">
+                <button type="button" class="btn btn-ghost" id="btnQuitter">Quitter</button>
+                <button type="button" class="btn btn-main" id="btnRejouer">Rejouer</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

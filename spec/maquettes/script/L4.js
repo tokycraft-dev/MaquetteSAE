@@ -1,48 +1,55 @@
 const enigmes = {
     "BA1_GARROS": {
-        question: "[Garros] Un avion perd 50 % de son altitude à chaque palier. S'il démarre à 3 200 m, quelle est son altitude après 5 paliers ?",
+        question: "Un avion perd 50 % de son altitude à chaque palier. S'il démarre à 3 200 m, quelle est son altitude après 5 paliers ?",
         reponse: "100"
     },
     "BA2_BOUCHER": {
-        question: "[Boucher] Quelle est la valeur de x tel que : ln(2x - 5) = 0 ?",
+        question: "Quelle est la valeur de x tel que : ln(2x - 5) = 0 ?",
         reponse: "3"
     },
     "BA3_BASTIE": {
-        question: "[Bastié] Pour f(x) = -2x² + 24x + 10, pour quelle valeur de x le maximum est-il atteint ?",
+        question: "Pour f(x) = -2x² + 24x + 10, pour quelle valeur de x le maximum est-il atteint ?",
         reponse: "6"
     },
     "BA4_ST-EXUPERY": {
-        question: "[St-Exupéry] Un pilote réussit un atterrissage avec une probabilité p = 0,8. Sur 15 essais, quelle est l'espérance E(X) ?",
+        question: "Un pilote réussit un atterrissage avec une probabilité p = 0,8. Sur 15 essais, quelle est l'espérance E(X) ?",
         reponse: "12"
     },
     "BA5_MERMOZ": {
-        question: "[Mermoz] Résolvez : e^(3x - 12) = 1. Quelle est la valeur de x ?",
+        question: "Résolvez : e^(3x - 12) = 1. Quelle est la valeur de x ?",
         reponse: "4"
     },
     "BA6_BLERIOT": {
-        question: "[Blériot] Pour u(2 ; -1 ; 4) et v(3 ; 2 ; k), quelle valeur de k rend u et v orthogonaux ?",
+        question: "Pour u(2 ; -1 ; 4) et v(3 ; 2 ; k), quelle valeur de k rend u et v orthogonaux ?",
         reponse: "-1"
     },
     "BA7_AncienneLogeGardien": {
-        question: "[Ancienne Loge] Calculez l'intégrale de 0 à 4 de f(x) = 3x².",
+        question: "Calculez l'intégrale de 0 à 4 de f(x) = 3x².",
         reponse: "64"
     },
     "BA8_modulaires": {
-        question: "[Modulaires] Quelle est la limite en +∞ de f(x) = (10x² + 3x - 1) / (2x² + 5) ?",
+        question: "Quelle est la limite en +∞ de f(x) = (10x² + 3x - 1) / (2x² + 5) ?",
         reponse: "5"
     }
 };
 
+const DUREE_ENIGME = 50; // secondes par énigme
+
 const divEnigme = document.querySelector('.Enigme');
 const divScore = document.querySelector('.Score');
 const divTimer = document.querySelector('.Timer');
-const divEssais = document.querySelector('.Essais');
+const coeurs = document.querySelectorAll('.vies .coeur');
 const zones = document.querySelectorAll('area');
 const imgCarte = document.querySelector('.map-image');
 const canvas = document.querySelector('.map-canvas');
 const ctx = canvas.getContext('2d');
 const inputReponse = document.getElementById('proposition');
-const btnValider = document.querySelector('button');
+const btnValider = document.getElementById('btnValider');
+const popupFin = document.getElementById('popupFin');
+const popupScore = document.getElementById('popupScore');
+const popupDetail = document.getElementById('popupDetail');
+const btnRejouer = document.getElementById('btnRejouer');
+const btnQuitter = document.getElementById('btnQuitter');
 
 // État du jeu
 const totalEnigmes = Object.keys(enigmes).length;
@@ -52,16 +59,39 @@ const essaisParBatiment = {};
 let batimentActuel = null;
 let batimentSurvole = null;
 let partieTerminee = false;
-let secondesEcoulees = 0;
+let tempsRestant = DUREE_ENIGME;
+let tempsTotal = 0; // temps cumulé passé sur les énigmes
+let intervalleChrono = null;
 
 Object.keys(enigmes).forEach(nom => {
     essaisParBatiment[nom] = 3;
 });
 
-// Calage du canvas sur les dimensions de l'image
+// Texte de l'énigme + état (couleur gérée par le CSS : neutre, succes, erreur, info)
+function afficherMessage(texte, etat = 'neutre') {
+    divEnigme.textContent = texte;
+    divEnigme.dataset.etat = etat;
+}
+
+// Coeurs de vie : les coeurs de droite sont grisés en premier
+function afficherVies(n) {
+    coeurs.forEach((coeur, i) => {
+        coeur.classList.toggle('perdu', i >= n);
+    });
+}
+
+// Petite secousse de la case énigme quand on clique sur un autre bâtiment pendant une énigme
+function secouerEnigme() {
+    divEnigme.classList.remove('secousse');
+    void divEnigme.offsetWidth; // relance l'animation
+    divEnigme.classList.add('secousse');
+}
+divEnigme.addEventListener('animationend', () => divEnigme.classList.remove('secousse'));
+
+// Calage du canvas sur la taille d'origine de l'image (les coordonnées des zones sont dans cet espace)
 function ajusterCanvas() {
-    canvas.width = imgCarte.clientWidth;
-    canvas.height = imgCarte.clientHeight;
+    canvas.width = imgCarte.naturalWidth || 873;
+    canvas.height = imgCarte.naturalHeight || 553;
     redessinerZones();
 }
 
@@ -120,20 +150,76 @@ function formaterTemps(secondes) {
     return `${minutes}:${sec}`;
 }
 
-// Timer en direct
-const intervalleTimer = setInterval(() => {
-    secondesEcoulees++;
-    divTimer.textContent = `Temps : ${formaterTemps(secondesEcoulees)}`;
-}, 1000);
+// ---- Chrono de 50 secondes par énigme ----
+function afficherTemps() {
+    divTimer.textContent = `${tempsRestant} s`;
+    // Le temps n'est visible que pendant une énigme
+    divTimer.classList.toggle('actif', batimentActuel !== null);
+    divTimer.classList.toggle('urgent', batimentActuel !== null && tempsRestant <= 10);
+}
+
+function arreterChrono() {
+    clearInterval(intervalleChrono);
+    intervalleChrono = null;
+}
+
+function reinitialiserChrono() {
+    arreterChrono();
+    tempsRestant = DUREE_ENIGME;
+    afficherTemps();
+}
+
+function demarrerChrono() {
+    reinitialiserChrono();
+    intervalleChrono = setInterval(() => {
+        tempsRestant--;
+        tempsTotal++;
+        afficherTemps();
+        if (tempsRestant <= 0) {
+            tempsEcoule();
+        }
+    }, 1000);
+}
+
+// Temps écoulé : l'énigme est perdue, on peut choisir un autre bâtiment
+function tempsEcoule() {
+    if (!batimentActuel) return;
+
+    const nomPerdu = batimentActuel;
+    const zoneCourante = document.querySelector(`area[name="${nomPerdu}"]`);
+    batimentsEchoues.add(nomPerdu);
+    if (zoneCourante) zoneCourante.classList.add('echoue');
+
+    batimentActuel = null;
+    inputReponse.value = "";
+    afficherVies(0);
+    reinitialiserChrono();
+    redessinerZones();
+
+    if (!verifierFinPartie()) {
+        afficherMessage(`Temps écoulé ! La réponse était : ${enigmes[nomPerdu].reponse}. Sélectionner un autre bâtiment.`, 'erreur');
+    }
+}
+
+function afficherPopupFin() {
+    popupScore.textContent = `${batimentsResolus.size} / ${totalEnigmes}`;
+    popupDetail.textContent = `Temps passé sur les énigmes : ${formaterTemps(tempsTotal)}`;
+    popupFin.hidden = false;
+    btnRejouer.focus();
+}
 
 function verifierFinPartie() {
     if (batimentsResolus.size + batimentsEchoues.size === totalEnigmes) {
         partieTerminee = true;
-        clearInterval(intervalleTimer);
+        reinitialiserChrono();
         inputReponse.disabled = true;
-        btnValider.disabled = true;
-        divEnigme.textContent = `Partie terminée en ${formaterTemps(secondesEcoulees)} ! Score final : ${batimentsResolus.size} / ${totalEnigmes}.`;
-        divEnigme.style.color = batimentsEchoues.size === 0 ? "green" : "blue";
+        btnValider.textContent = "Rejouer"; // une fois la pop-up fermée, ce bouton relance la partie
+        afficherMessage(
+            `Partie terminée ! Score final : ${batimentsResolus.size} / ${totalEnigmes}.`,
+            batimentsEchoues.size === 0 ? 'succes' : 'neutre'
+        );
+        // Petit délai pour voir la dernière zone changer de couleur
+        setTimeout(afficherPopupFin, 600);
         return true;
     }
     return false;
@@ -148,36 +234,35 @@ function validerReponse() {
         batimentsResolus.add(batimentActuel);
         if (zoneCourante) zoneCourante.classList.add('resolu');
 
-        divScore.textContent = `Énigmes résolues : ${batimentsResolus.size} / ${totalEnigmes}`;
+        divScore.textContent = `${batimentsResolus.size} / ${totalEnigmes}`;
         batimentActuel = null;
         inputReponse.value = "";
-        divEssais.textContent = "Essais restants : -";
+        afficherVies(3);
+        reinitialiserChrono();
         redessinerZones();
 
         if (!verifierFinPartie()) {
-            divEnigme.textContent = "Bonne réponse ! Sélectionner un autre bâtiment.";
-            divEnigme.style.color = "green";
+            afficherMessage("Bonne réponse ! Sélectionner un autre bâtiment.", 'succes');
         }
     } else {
         essaisParBatiment[batimentActuel]--;
-        divEssais.textContent = `Essais restants pour ce bâtiment : ${essaisParBatiment[batimentActuel]}`;
+        afficherVies(essaisParBatiment[batimentActuel]);
 
         if (essaisParBatiment[batimentActuel] <= 0) {
+            const nomPerdu = batimentActuel;
             batimentsEchoues.add(batimentActuel);
             if (zoneCourante) zoneCourante.classList.add('echoue');
 
             batimentActuel = null;
             inputReponse.value = "";
-            divEssais.textContent = "Essais restants : 0";
+            reinitialiserChrono();
             redessinerZones();
 
             if (!verifierFinPartie()) {
-                divEnigme.textContent = "Échec sur ce bâtiment (3 essais épuisés). Sélectionner un autre bâtiment.";
-                divEnigme.style.color = "red";
+                afficherMessage(`Échec sur ce bâtiment. La réponse était : ${enigmes[nomPerdu].reponse}. Sélectionner un autre bâtiment.`, 'erreur');
             }
         } else {
-            divEnigme.textContent = `Mauvaise réponse (il reste ${essaisParBatiment[batimentActuel]} essai(s)). ` + enigmes[batimentActuel].question;
-            divEnigme.style.color = "red";
+            afficherMessage("Mauvaise réponse. " + enigmes[batimentActuel].question, 'erreur');
             inputReponse.value = "";
             inputReponse.focus();
         }
@@ -186,6 +271,8 @@ function validerReponse() {
 
 zones.forEach(zone => {
     zone.addEventListener('mouseenter', function() {
+        // Pendant une énigme, seuls les autres bâtiments sont verrouillés : pas de surbrillance
+        if (batimentActuel && this.getAttribute('name') !== batimentActuel) return;
         batimentSurvole = this.getAttribute('name');
         redessinerZones();
     });
@@ -200,29 +287,53 @@ zones.forEach(zone => {
 
         const nomBatiment = this.getAttribute('name');
 
+        // Une énigme est en cours : impossible de changer de bâtiment
+        if (batimentActuel) {
+            if (nomBatiment === batimentActuel) {
+                inputReponse.focus();
+            } else {
+                secouerEnigme();
+            }
+            return;
+        }
+
         if (batimentsResolus.has(nomBatiment)) {
-            divEnigme.textContent = "Ce bâtiment a déjà été résolu. Sélectionner un autre bâtiment.";
-            divEnigme.style.color = "gray";
+            afficherMessage("Ce bâtiment a déjà été résolu. Sélectionner un autre bâtiment.", 'info');
             return;
         }
 
         if (batimentsEchoues.has(nomBatiment)) {
-            divEnigme.textContent = "Échec déjà enregistré sur ce bâtiment (3 essais épuisés).";
-            divEnigme.style.color = "red";
+            afficherMessage(`Échec déjà enregistré sur ce bâtiment. La réponse était : ${enigmes[nomBatiment].reponse}.`, 'erreur');
             return;
         }
 
         batimentActuel = nomBatiment;
-        divEnigme.textContent = enigmes[batimentActuel].question;
-        divEnigme.style.color = "black";
-        divEssais.textContent = `Essais restants pour ce bâtiment : ${essaisParBatiment[batimentActuel]}`;
+        afficherMessage(enigmes[batimentActuel].question, 'neutre');
+        afficherVies(essaisParBatiment[batimentActuel]);
         inputReponse.value = "";
         inputReponse.focus();
+        demarrerChrono();
         redessinerZones();
     });
 });
 
-btnValider.addEventListener('click', validerReponse);
+btnValider.addEventListener('click', function() {
+    if (partieTerminee) {
+        location.reload(); // rejouer
+        return;
+    }
+    validerReponse();
+});
+
+// Pop-up de fin : Rejouer / Quitter, ou clic à l'extérieur (ou Échap) pour rester sur la page
+btnRejouer.addEventListener('click', () => location.reload());
+btnQuitter.addEventListener('click', () => { window.location.href = 'index.php'; });
+popupFin.addEventListener('click', event => {
+    if (event.target === popupFin) popupFin.hidden = true;
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') popupFin.hidden = true;
+});
 
 inputReponse.addEventListener('keydown', function(event) {
     if (event.key === 'Enter') {
@@ -231,10 +342,14 @@ inputReponse.addEventListener('keydown', function(event) {
     }
 });
 
-// Outil temporaire de calibrage des coordonnées
+// État initial
+afficherVies(3);
+afficherTemps();
+
+// Outil temporaire de calibrage des coordonnées (tient compte de la taille affichée de la carte)
 imgCarte.addEventListener('click', function(event) {
     const rect = imgCarte.getBoundingClientRect();
-    const x = Math.round(event.clientX - rect.left);
-    const y = Math.round(event.clientY - rect.top);
+    const x = Math.round((event.clientX - rect.left) * imgCarte.naturalWidth / rect.width);
+    const y = Math.round((event.clientY - rect.top) * imgCarte.naturalHeight / rect.height);
     console.log(`Coordonnée cliquée : ${x},${y}`);
 });
