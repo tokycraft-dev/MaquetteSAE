@@ -1,6 +1,6 @@
 const enigmes = {
     "BA1_GARROS": {
-        question: "Un avion perd 50 % de son altitude à chaque palier. S'il démarre à 3 200 m, quelle est son altitude après 5 paliers ?",
+        question: "Un avion perd la moitié de son altitude à chaque palier. S'il démarre à 3 200 m, quelle est son altitude après 5 paliers ?",
         reponse: "100"
     },
     "BA2_BOUCHER": {
@@ -8,11 +8,11 @@ const enigmes = {
         reponse: "3"
     },
     "BA3_BASTIE": {
-        question: "Pour f(x) = -2x² + 24x + 10, pour quelle valeur de x le maximum est-il atteint ?",
-        reponse: "6"
+        question: "Quelle est la valeur de x dans l'équation 3x + 5 = 20",
+        reponse: "5"
     },
     "BA4_ST-EXUPERY": {
-        question: "Un pilote réussit un atterrissage avec une probabilité p = 0,8. Sur 15 essais, quelle est l'espérance E(X) ?",
+        question: "Un pilote réussit un atterrissage avec une probabilité p = 0,8. Sur 15 essais, quelle est l'espérance/moyenne E(X) d'atterrissage réussis ?",
         reponse: "12"
     },
     "BA5_MERMOZ": {
@@ -20,16 +20,16 @@ const enigmes = {
         reponse: "4"
     },
     "BA6_BLERIOT": {
-        question: "Pour u(2 ; -1 ; 4) et v(3 ; 2 ; k), quelle valeur de k rend u et v orthogonaux ?",
-        reponse: "-1"
+        question: "Quelle est la valeur (positive) de t dans l'équation t² - t = 12 ?",
+        reponse: "4"
     },
     "BA7_AncienneLogeGardien": {
-        question: "Calculez l'intégrale de 0 à 4 de f(x) = 3x².",
-        reponse: "64"
+        question: "Calculez la dérivée de la fonction f(x) = 3x² + 2x en x = 2",
+        reponse: "14"
     },
     "BA8_modulaires": {
-        question: "Quelle est la limite en +∞ de f(x) = (10x² + 3x - 1) / (2x² + 5) ?",
-        reponse: "5"
+        question: "Quelle est la valeur de √225 + 2⁷?",
+        reponse: "143"
     }
 };
 
