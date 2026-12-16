@@ -4,11 +4,11 @@ const enigmes = {
         reponse: "100"
     },
     "BA2_BOUCHER": {
-        question: "Quelle est la valeur de x tel que : ln(2x - 5) = 0 ?",
+        question: "Quelle est la valeur de t tel que : ln(2t - 5) = 0 ?",
         reponse: "3"
     },
     "BA3_BASTIE": {
-        question: "Quelle est la valeur de x dans l'équation 3x + 5 = 20",
+        question: "Quelle est la valeur de t dans l'équation 3t + 5 = 20",
         reponse: "5"
     },
     "BA4_ST-EXUPERY": {
@@ -16,7 +16,7 @@ const enigmes = {
         reponse: "12"
     },
     "BA5_MERMOZ": {
-        question: "Résolvez : e^(3x - 12) = 1. Quelle est la valeur de x ?",
+        question: "Résolvez : e^(3t - 12) = 1. Quelle est la valeur de t ?",
         reponse: "4"
     },
     "BA6_BLERIOT": {
@@ -24,7 +24,7 @@ const enigmes = {
         reponse: "4"
     },
     "BA7_AncienneLogeGardien": {
-        question: "Calculez la dérivée de la fonction f(x) = 3x² + 2x en x = 2",
+        question: "Calculez la dérivée de la fonction f(t) = 3t² + 2t en t = 2",
         reponse: "14"
     },
     "BA8_modulaires": {
