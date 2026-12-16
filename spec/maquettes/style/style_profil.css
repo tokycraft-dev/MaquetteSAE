@@ -53,11 +53,6 @@ body {
     left: -50%;
     transform-origin: top;
     transform: perspective(160px) rotateX(60deg);
-    animation: drive 1.2s linear infinite;
-}
-
-@keyframes drive {
-    to { background-position: 0 36px, 0 0, 0 0;}
 }
 
 .stars i {
@@ -65,11 +60,6 @@ body {
     padding: 0.8px;
     position: absolute;
     border-radius: 50%;
-    animation: twinkle 1.5s infinite alternate;
-}
-
-@keyframes twinkle {
-    to { opacity: 0.15;}
 }
 
 .stars, .sun, .mountains, .grid {
