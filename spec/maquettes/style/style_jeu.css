@@ -217,8 +217,10 @@ h1 {
 
 /* Cadre blanc collé à l'image : même largeur, aucun défilement */
 .map-zone {
+    --echelle: 0.8;
     flex: none;
-    width: fit-content;
+    width: calc(873px * var(--echelle) + 6px);
+    height: calc(553px * var(--echelle) + 6px);
     max-width: 100%;
     overflow: hidden;
     border: 3px solid #fff;
@@ -231,7 +233,8 @@ h1 {
     display: block;
     width: 873px;
     height: 553px;
-    zoom: 0.8;                  /* taille de la carte : 1 = d'origine, 0.8 = 80 %, 0.7 = 70 %... */
+    transform: scale(var(--echelle));
+    transform-origin: top left;
 }
 
 .map-image {
