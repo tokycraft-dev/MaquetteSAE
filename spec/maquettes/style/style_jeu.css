@@ -57,12 +57,7 @@ body {
     top: 60%;
     left: -50%;
     transform-origin: top;
-    transform: perspective(160px) rotateX(60deg);
-    animation: drive 1.2s linear infinite; 
-}
-
-@keyframes drive {
-    to { background-position: 0 36px, 0 0, 0 0;}
+    transform: perspective(160px) rotateX(60deg); 
 }
 
 h1 {
@@ -83,12 +78,8 @@ h1 {
     padding: 0.8px;
     position: absolute;
     border-radius: 50%;
-    animation: twinkle 1.5s infinite alternate;
 }
 
-@keyframes twinkle {
-    to { opacity: 0.15;}
-}
 
 .navbar {
     position: fixed;
